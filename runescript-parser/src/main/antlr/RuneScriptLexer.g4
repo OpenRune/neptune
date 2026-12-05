@@ -29,7 +29,7 @@ CARET       : '^' ;
 TILDE       : '~' ;
 AT          : '@' ;
 GT          : '>' {if (depth > 0) {setType(STRING_EXPR_END); popMode();}} ;
-GTE         : '>=' ;
+GTE         : '>=' {depth == 0}? ;
 LT          : '<' ;
 LTE         : '<=' ;
 INCREMENT   : '++' ;
