@@ -26,6 +26,7 @@ import me.filby.neptune.runescript.ast.expr.JumpCallExpression
 import me.filby.neptune.runescript.ast.expr.Literal
 import me.filby.neptune.runescript.ast.expr.LocalVariableExpression
 import me.filby.neptune.runescript.ast.expr.NullLiteral
+import me.filby.neptune.runescript.ast.expr.ParameterValueStringPart
 import me.filby.neptune.runescript.ast.expr.ParenthesizedExpression
 import me.filby.neptune.runescript.ast.expr.PostfixExpression
 import me.filby.neptune.runescript.ast.expr.PrefixExpression
@@ -52,6 +53,7 @@ import me.filby.neptune.runescript.compiler.codegen.script.RuneScript
 import me.filby.neptune.runescript.compiler.codegen.script.SwitchTable
 import me.filby.neptune.runescript.compiler.configuration.command.CodeGeneratorContext
 import me.filby.neptune.runescript.compiler.configuration.command.DynamicCommandHandler
+import me.filby.neptune.runescript.compiler.conversion
 import me.filby.neptune.runescript.compiler.defaultCase
 import me.filby.neptune.runescript.compiler.diagnostics.Diagnostic
 import me.filby.neptune.runescript.compiler.diagnostics.DiagnosticMessage
@@ -858,6 +860,10 @@ public class CodeGenerator(
                         part.expression.visit()
                         segments++
                     }
+                    is ParameterValueStringPart -> {
+                        emitParameterValue(part)
+                        segments++
+                    }
                 }
             }
 
@@ -880,6 +886,18 @@ public class CodeGenerator(
         when (stringPart) {
             is BasicStringPart -> instruction(Opcode.PushConstantString, stringPart.value)
             is ExpressionStringPart -> stringPart.expression.visit()
+            is ParameterValueStringPart -> emitParameterValue(stringPart)
+        }
+    }
+
+    /**
+     * Emits the value of a parameter assignment followed by the command that converts it to a string.
+     */
+    private fun emitParameterValue(part: ParameterValueStringPart) {
+        part.value.visit()
+        val conversion = part.conversion
+        if (conversion != null) {
+            instruction(Opcode.Command, conversion)
         }
     }
 

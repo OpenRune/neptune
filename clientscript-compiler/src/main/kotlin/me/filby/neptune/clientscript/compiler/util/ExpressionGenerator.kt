@@ -16,6 +16,7 @@ import me.filby.neptune.runescript.ast.expr.JoinedStringExpression
 import me.filby.neptune.runescript.ast.expr.Literal
 import me.filby.neptune.runescript.ast.expr.LocalVariableExpression
 import me.filby.neptune.runescript.ast.expr.NullLiteral
+import me.filby.neptune.runescript.ast.expr.ParameterValueStringPart
 import me.filby.neptune.runescript.ast.expr.PostfixExpression
 import me.filby.neptune.runescript.ast.expr.PrefixExpression
 import me.filby.neptune.runescript.ast.expr.ProcCallExpression
@@ -87,7 +88,7 @@ class ExpressionGenerator : AstVisitor<String> {
     override fun visitJoinedStringPart(stringPart: StringPart): String = when (stringPart) {
         is BasicStringPart -> stringPart.value
         is ExpressionStringPart -> "<${stringPart.expression.visit()}>"
-        else -> error("Unsupported StringPart: $stringPart")
+        is ParameterValueStringPart -> stringPart.value.visit()
     }
 
     override fun visitIdentifier(identifier: Identifier): String = identifier.text

@@ -8,5 +8,6 @@ JoinedStringExpression() 1:1
  ParameterTagStringPart(value="<bool_b>") 1:119
  BasicStringPart(value=" ") 1:127
  ParameterTagStringPart(value="<long_l=") 1:128
- ParameterTagStringPart(value="5") 1:136
+ ParameterValueStringPart(type=LONG) 1:136
+  IntegerLiteral(value=5) 1:136
  ParameterTagStringPart(value=">") 1:137

@@ -6,6 +6,7 @@ import me.filby.neptune.runescript.ast.Token
 import me.filby.neptune.runescript.ast.expr.BasicStringPart
 import me.filby.neptune.runescript.ast.expr.Identifier
 import me.filby.neptune.runescript.ast.expr.Literal
+import me.filby.neptune.runescript.ast.expr.ParameterValueStringPart
 import me.filby.neptune.runescript.ast.expr.StringLiteral
 import me.filby.neptune.runescript.ast.statement.SwitchCase
 import me.filby.neptune.runescript.parser.ScriptParser.invokeParser
@@ -155,6 +156,7 @@ class TestRuneScriptParser {
             "assign",
             "assign_tag",
             "assign_value",
+            "assign_gte",
             "variable_names",
             "reference_paren",
         ],
@@ -235,6 +237,7 @@ class TestRuneScriptParser {
                         is Identifier -> "Identifier(text=\"$text\")"
                         is StringLiteral -> "StringLiteral(value=\"$value\")"
                         is BasicStringPart -> "${this::class.simpleName}(value=\"$value\")"
+                        is ParameterValueStringPart -> "ParameterValueStringPart(type=$type)"
                         is Literal<*> -> "${this::class.simpleName}(value=$value)"
                         is Token -> "Token(text=$text)"
                         else -> "${this::class.simpleName}()"

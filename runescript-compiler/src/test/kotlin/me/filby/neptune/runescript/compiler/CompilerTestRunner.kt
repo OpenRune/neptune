@@ -205,6 +205,7 @@ private class CommandSymbolLoader : SymbolLoader {
         addCommand("gosub", compiler.types.find("proc"))
         addCommand("println", ScriptVarType.STRING)
         addCommand("tostring", ScriptVarType.INT, ScriptVarType.STRING)
+        addCommand("tostring_long", ScriptVarType.LONG, ScriptVarType.STRING)
         addCommand("int_to_long", ScriptVarType.INT, ScriptVarType.LONG)
         addCommand("long_to_int", ScriptVarType.LONG, ScriptVarType.INT)
         addCommand("compare", TupleType(ScriptVarType.STRING, ScriptVarType.STRING), ScriptVarType.INT)

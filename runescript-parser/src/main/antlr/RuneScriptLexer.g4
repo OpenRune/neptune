@@ -93,23 +93,15 @@ STRING_PARAMETER_TAG_START
 STRING_PARAMETER_REFERENCE
     : '<' ParameterTypePrefix ~[<>(=,"\r\n]* '>' {parameterizedStrings}? ;
 
-// assignment heads stop at '=' so the value can contain parentheses and interpolated expressions
+// the value is an expression, ended by '>' similar to string interpolation
 STRING_PARAMETER_ASSIGN_START
-    : '<' ParameterTypePrefix ~[<>()=,"\r\n]* '=' {parameterizedStrings}? -> pushMode(ParameterValue) ;
+    : '<' ParameterTypePrefix ~[<>()=,"\r\n]* '=' {parameterizedStrings}? -> pushMode(DEFAULT_MODE) ;
 
 mode ParameterTag ;
 
 PARAMETER_TEXT       : ('\\' [<>] | ~[<>\r\n])+ ;
 PARAMETER_OPEN       : '<' -> pushMode(ParameterTag) ;
 PARAMETER_CLOSE      : '>' -> popMode ;
-
-// assignment values allow interpolated expressions, while complete display tags remain text
-mode ParameterValue ;
-
-VALUE_TAG           : ('<' Tag ('=' ~('<' | '>')+)? '>' | '</' Tag '>') -> type(PARAMETER_TEXT) ;
-VALUE_TEXT          : ('\\' [<>] | ~[<>\r\n])+ -> type(PARAMETER_TEXT) ;
-VALUE_EXPR_START    : '<' -> type(STRING_EXPR_START), pushMode(DEFAULT_MODE) ;
-VALUE_CLOSE         : '>' -> type(PARAMETER_CLOSE), popMode ;
 
 fragment ParameterTypePrefix
     : 'int'

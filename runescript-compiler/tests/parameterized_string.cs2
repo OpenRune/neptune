@@ -1,7 +1,7 @@
 /// parameterized_strings = true
 /// fold_joined_string_constants = true
 
-// Tests parameterized strings and interpolated assignment values. The test runtime
+// Tests parameterized strings and parameter assignment values. The test runtime
 // does not render parameter tags, so assertions compare the assembled strings.
 [test,parameterized_strings]
 def_string $a = "Hello";
@@ -38,16 +38,25 @@ assert_equals_obj("\<switch,int5,a\\,b,c\\>d,e>", "<switch,int5,a\,b,c\>d,e>");
 assert_equals_obj("Hello \<switch,pronoun,sir,madam,\"\">!", "<$a> <switch,pronoun,sir,madam,"">!");
 
 // parameter names just start with the type
-assert_equals_obj("\<str0=Hello>\<str0>", "<str0=<$a>><str0>");
+assert_equals_obj("\<str0=Hello>\<str0>", "<str0=$a><str0>");
 
-// a parameter assigned from an interpolated value, then read back by a switch
-assert_equals_obj("\<str_he=he>\<switch,pronoun,\"\<str_he>\",x,\"\">", "<str_he=<$he>><switch,pronoun,"<str_he>",x,"">");
+// a parameter assigned from a local, then read back by a switch
+assert_equals_obj("\<str_he=he>\<switch,pronoun,\"\<str_he>\",x,\"\">", "<str_he=$he><switch,pronoun,"<str_he>",x,"">");
 
-// an assignment value may be any expression, every '<' in it that is not a tag is one
-assert_equals_obj("\<str_c=lit and Hello>", "<str_c=<"lit"> and <$a>>");
+// an assignment value is a single expression, so text and tags in it need a nested string
+assert_equals_obj("\<str_c=lit and Hello>", "<str_c="lit and <$a>">");
+assert_equals_obj("\<str_tag=\<col=ffffff>Bob\</col>>", "<str_tag="<col=ffffff>Bob</col>">");
 
-// tags in an assignment value are kept as text
-assert_equals_obj("\<str_tag=\<col=ffffff>Bob\</col>>", "<str_tag=<col=ffffff>Bob</col>>");
+// int, boolean and long values are converted to a string, constants included
+def_int $n = 5;
+def_long $l = 5;
+assert_equals_obj("\<int_n=5>", "<int_n=$n>");
+assert_equals_obj("\<int_n=3>", "<int_n=calc(1 + 2)>");
+assert_equals_obj("\<int_max=2147483647>", "<int_max=^max_32bit_int>");
+assert_equals_obj("\<bool_b=1>", "<bool_b=true>");
+assert_equals_obj("\<bool_b=1>", "<bool_b=^true>");
+assert_equals_obj("\<long_l=5>", "<long_l=$l>");
+assert_equals_obj("\<long_l=7>", "<long_l=7>");
 
 // cond keeps the '>' of its condition, and its branches may contain tags
 assert_equals_obj("\<cond,int_5>5,\<col=00ff00>high\</col>,low>", "<cond,int_5>5,<col=00ff00>high</col>,low>");
@@ -57,7 +66,7 @@ assert_equals_obj("\<int_x:spacer> \<text_pronoun(\<col=1>sir\</col>,madam,\"\")
 
 // explicit command calls with parameter type prefixes, including inside assignment values
 assert_equals_obj("Hello, World!", "<str_test_return_string()>");
-assert_equals_obj("\<str_value=Hello, World!>", "<str_value=<str_test_return_string()>>");
+assert_equals_obj("\<str_value=Hello, World!>", "<str_value=str_test_return_string()>");
 
 // commands outside the parameter type prefixes can still omit parentheses
 assert_equals_obj(test_return_string(), "<test_return_string>");

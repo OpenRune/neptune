@@ -215,7 +215,7 @@ parameterTagPart
     ;
 
 stringParameterAssignment
-    : STRING_PARAMETER_ASSIGN_START (PARAMETER_TEXT | stringExpression)* PARAMETER_CLOSE
+    : STRING_PARAMETER_ASSIGN_START expression STRING_EXPR_END
     ;
 
 stringExpression
