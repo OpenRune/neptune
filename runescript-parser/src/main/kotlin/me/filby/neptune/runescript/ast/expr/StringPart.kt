@@ -42,9 +42,9 @@ public open class BasicStringPart(source: NodeSourceLocation, public val value: 
 public class PTagStringPart(source: NodeSourceLocation, text: String) : BasicStringPart(source, text)
 
 /**
- * A basic part that contains a string template.
+ * A basic part that contains a parameter tag, such as `<switch,...>` or `<int_x>`, kept verbatim.
  */
-public class StringTemplateStringPart(source: NodeSourceLocation, text: String) : BasicStringPart(source, text)
+public class ParameterTagStringPart(source: NodeSourceLocation, text: String) : BasicStringPart(source, text)
 
 /**
  * A part that contains an [Expression] that will be executed.

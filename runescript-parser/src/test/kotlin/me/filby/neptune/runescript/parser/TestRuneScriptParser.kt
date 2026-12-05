@@ -151,8 +151,12 @@ class TestRuneScriptParser {
         strings = ["heads", "switch", "switch_escapes", "assign", "assign_tag", "assign_value", "variable_names"],
     )
     @Order(EXPRESSION)
-    fun testStringTemplate(test: String) {
-        runFileTest("expressions/templates/$test", RuneScriptParser::joinedString, stringTemplates = true)
+    fun testParameterizedString(test: String) {
+        runFileTest(
+            "expressions/joined_string/parameters/$test",
+            RuneScriptParser::joinedString,
+            parameterizedStrings = true,
+        )
     }
 
     @ParameterizedTest
@@ -195,12 +199,12 @@ class TestRuneScriptParser {
         private fun runFileTest(
             name: String,
             entry: (RuneScriptParser) -> ParserRuleContext,
-            stringTemplates: Boolean = false,
+            parameterizedStrings: Boolean = false,
         ) = doubleUse(
             this::class.java.getResourceAsStream("$name.src") ?: error("$name.src does not exist"),
             this::class.java.getResourceAsStream("$name.exp") ?: error("$name.exp does not exist"),
         ) { input, output ->
-            val ast = invokeParser(CharStreams.fromStream(input), entry, stringTemplates = stringTemplates)
+            val ast = invokeParser(CharStreams.fromStream(input), entry, parameterizedStrings = parameterizedStrings)
                 ?: error("parse error")
             val tree = ast.toStringTree().trim()
             val expectedTree = output.bufferedReader().use { it.readText() }.replace("\r", "").trim()

@@ -39,9 +39,9 @@ import me.filby.neptune.runescript.antlr.RuneScriptParser.StringExpressionContex
 import me.filby.neptune.runescript.antlr.RuneScriptParser.StringLiteralContentContext
 import me.filby.neptune.runescript.antlr.RuneScriptParser.StringLiteralContext
 import me.filby.neptune.runescript.antlr.RuneScriptParser.StringPTagContext
+import me.filby.neptune.runescript.antlr.RuneScriptParser.StringParameterAssignmentContext
+import me.filby.neptune.runescript.antlr.RuneScriptParser.StringParameterTagContext
 import me.filby.neptune.runescript.antlr.RuneScriptParser.StringTagContext
-import me.filby.neptune.runescript.antlr.RuneScriptParser.StringTemplateAssignmentContext
-import me.filby.neptune.runescript.antlr.RuneScriptParser.StringTemplateContext
 import me.filby.neptune.runescript.antlr.RuneScriptParser.SwitchCaseContext
 import me.filby.neptune.runescript.antlr.RuneScriptParser.SwitchStatementContext
 import me.filby.neptune.runescript.antlr.RuneScriptParser.WhileStatementContext
@@ -72,13 +72,13 @@ import me.filby.neptune.runescript.ast.expr.JumpCallExpression
 import me.filby.neptune.runescript.ast.expr.LocalVariableExpression
 import me.filby.neptune.runescript.ast.expr.NullLiteral
 import me.filby.neptune.runescript.ast.expr.PTagStringPart
+import me.filby.neptune.runescript.ast.expr.ParameterTagStringPart
 import me.filby.neptune.runescript.ast.expr.ParenthesizedExpression
 import me.filby.neptune.runescript.ast.expr.PostfixExpression
 import me.filby.neptune.runescript.ast.expr.PrefixExpression
 import me.filby.neptune.runescript.ast.expr.ProcCallExpression
 import me.filby.neptune.runescript.ast.expr.StringLiteral
 import me.filby.neptune.runescript.ast.expr.StringPart
-import me.filby.neptune.runescript.ast.expr.StringTemplateStringPart
 import me.filby.neptune.runescript.ast.statement.ArrayDeclarationStatement
 import me.filby.neptune.runescript.ast.statement.AssignmentStatement
 import me.filby.neptune.runescript.ast.statement.BlockStatement
@@ -327,14 +327,14 @@ public class AstBuilder(private val source: String, private val lineOffset: Int,
                 is StringPTagContext -> {
                     parts += PTagStringPart(child.location, child.text)
                 }
-                is StringTemplateContext -> {
-                    parts += StringTemplateStringPart(child.location, child.text)
+                is StringParameterTagContext -> {
+                    parts += ParameterTagStringPart(child.location, child.text)
                 }
-                is StringTemplateAssignmentContext -> {
-                    // preserve template escapes and leave adjacent text folding to codegen
+                is StringParameterAssignmentContext -> {
+                    // preserve parameter tag escapes and leave adjacent text folding to codegen
                     for (part in child.children) {
                         when (part) {
-                            is TerminalNode -> parts += StringTemplateStringPart(part.symbol.location, part.text)
+                            is TerminalNode -> parts += ParameterTagStringPart(part.symbol.location, part.text)
                             is StringExpressionContext -> {
                                 val expression = part.expression().visit<Expression>()
                                 parts += ExpressionStringPart(part.location, expression)

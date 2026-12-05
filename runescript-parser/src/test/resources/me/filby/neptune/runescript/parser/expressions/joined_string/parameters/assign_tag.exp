@@ -1,0 +1,12 @@
+JoinedStringExpression() 1:1
+ ParameterTagStringPart(value="<str_tag=") 1:2
+ ParameterTagStringPart(value="<col=ffffff>") 1:11
+ ParameterTagStringPart(value="Bob") 1:23
+ ParameterTagStringPart(value="</col>") 1:26
+ ParameterTagStringPart(value=">") 1:32
+ ParameterTagStringPart(value="<str_b=") 1:33
+ ParameterTagStringPart(value="<br>") 1:40
+ ExpressionStringPart() 1:44
+  LocalVariableExpression() 1:45
+   Identifier(text="y") 1:46
+ ParameterTagStringPart(value=">") 1:48

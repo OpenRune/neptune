@@ -16,37 +16,37 @@ public object ScriptParser {
     public fun createScriptFile(
         input: Path,
         errorListener: ANTLRErrorListener? = null,
-        stringTemplates: Boolean = false,
+        parameterizedStrings: Boolean = false,
     ): ScriptFile? {
         val absoluteNormalized = input.toAbsolutePath().normalize()
         return invokeParser(
             CharStreams.fromPath(absoluteNormalized),
             RuneScriptParser::scriptFile,
             errorListener,
-            stringTemplates = stringTemplates,
+            parameterizedStrings = parameterizedStrings,
         ) as? ScriptFile
     }
 
     public fun createScriptFile(
         scriptFile: String,
         errorListener: ANTLRErrorListener? = null,
-        stringTemplates: Boolean = false,
+        parameterizedStrings: Boolean = false,
     ): ScriptFile? = invokeParser(
         CharStreams.fromString(scriptFile, "<source>"),
         RuneScriptParser::scriptFile,
         errorListener,
-        stringTemplates = stringTemplates,
+        parameterizedStrings = parameterizedStrings,
     ) as? ScriptFile
 
     public fun createScript(
         script: String,
         errorListener: ANTLRErrorListener? = null,
-        stringTemplates: Boolean = false,
+        parameterizedStrings: Boolean = false,
     ): Script? = invokeParser(
         CharStreams.fromString(script, "<source>"),
         RuneScriptParser::script,
         errorListener,
-        stringTemplates = stringTemplates,
+        parameterizedStrings = parameterizedStrings,
     ) as? Script
 
     public fun invokeParser(
@@ -55,10 +55,10 @@ public object ScriptParser {
         errorListener: ANTLRErrorListener? = null,
         lineOffset: Int = 0,
         columnOffset: Int = 0,
-        stringTemplates: Boolean = false,
+        parameterizedStrings: Boolean = false,
     ): Node? {
         val lexer = RuneScriptLexer(stream)
-        lexer.stringTemplates = stringTemplates
+        lexer.parameterizedStrings = parameterizedStrings
 
         val tokens = CommonTokenStream(lexer)
         val parser = RuneScriptParser(tokens)

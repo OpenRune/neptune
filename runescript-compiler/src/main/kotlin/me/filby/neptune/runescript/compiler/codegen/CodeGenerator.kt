@@ -842,7 +842,7 @@ public class CodeGenerator(
                 part.lineInstruction()
                 when (part) {
                     is BasicStringPart -> {
-                        // StringTemplateStringPart extends BasicStringPart, so templates are included in the folded
+                        // ParameterTagStringPart extends BasicStringPart, so parameter tags are included in the folded
                         // constant.
                         constant.append(part.value)
                         if (index == parts.lastIndex || parts[index + 1] !is BasicStringPart) {

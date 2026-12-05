@@ -2,7 +2,7 @@ lexer grammar RuneScriptLexer;
 
 @members {
 private int depth = 0;
-public boolean stringTemplates = false;
+public boolean parameterizedStrings = false;
 }
 
 // symbols
@@ -85,33 +85,33 @@ STRING_P_TAG        : '<p,' ~('<' | '>')+ '>'  ;
 STRING_EXPR_START   : '<' -> pushMode(DEFAULT_MODE) ;
 STRING_EXPR_END     : '>' ;
 
-// template heads include cond's condition so comparison operators are not treated as delimiters
-STRING_TEMPLATE_START
-    : '<' ('switch,' | 'cond,' ~[,"\r\n]* ',' | 'text_pronoun(') {stringTemplates}? -> pushMode(StringTemplate) ;
+// parameter tag heads include cond's condition so comparison operators are not treated as delimiters
+STRING_PARAMETER_TAG_START
+    : '<' ('switch,' | 'cond,' ~[,"\r\n]* ',' | 'text_pronoun(') {parameterizedStrings}? -> pushMode(ParameterTag) ;
 
-// template variable reads exclude parentheses so <str_name()> is an expression and <str_name> is a template
-STRING_TEMPLATE_VARIABLE
-    : '<' TemplateVariableHead ~[<>()=,"\r\n]* '>' {stringTemplates}? ;
+// parameter reads exclude parentheses so <str_name()> is an expression and <str_name> is a parameter read
+STRING_PARAMETER_REFERENCE
+    : '<' ParameterTypePrefix ~[<>()=,"\r\n]* '>' {parameterizedStrings}? ;
 
 // assignment heads stop at '=' so the value can contain parentheses and interpolated expressions
-STRING_TEMPLATE_ASSIGN_START
-    : '<' TemplateVariableHead ~[<>()=,"\r\n]* '=' {stringTemplates}? -> pushMode(StringTemplateValue) ;
+STRING_PARAMETER_ASSIGN_START
+    : '<' ParameterTypePrefix ~[<>()=,"\r\n]* '=' {parameterizedStrings}? -> pushMode(ParameterValue) ;
 
-mode StringTemplate ;
+mode ParameterTag ;
 
-TEMPLATE_TEXT       : ('\\' [<>] | ~[<>\r\n])+ ;
-TEMPLATE_OPEN       : '<' -> pushMode(StringTemplate) ;
-TEMPLATE_CLOSE      : '>' -> popMode ;
+PARAMETER_TEXT       : ('\\' [<>] | ~[<>\r\n])+ ;
+PARAMETER_OPEN       : '<' -> pushMode(ParameterTag) ;
+PARAMETER_CLOSE      : '>' -> popMode ;
 
 // assignment values allow interpolated expressions, while complete display tags remain text
-mode StringTemplateValue ;
+mode ParameterValue ;
 
-VALUE_TAG           : ('<' Tag ('=' ~('<' | '>')+)? '>' | '</' Tag '>') -> type(TEMPLATE_TEXT) ;
-VALUE_TEXT          : ('\\' [<>] | ~[<>\r\n])+ -> type(TEMPLATE_TEXT) ;
+VALUE_TAG           : ('<' Tag ('=' ~('<' | '>')+)? '>' | '</' Tag '>') -> type(PARAMETER_TEXT) ;
+VALUE_TEXT          : ('\\' [<>] | ~[<>\r\n])+ -> type(PARAMETER_TEXT) ;
 VALUE_EXPR_START    : '<' -> type(STRING_EXPR_START), pushMode(DEFAULT_MODE) ;
-VALUE_CLOSE         : '>' -> type(TEMPLATE_CLOSE), popMode ;
+VALUE_CLOSE         : '>' -> type(PARAMETER_CLOSE), popMode ;
 
-fragment TemplateVariableHead
+fragment ParameterTypePrefix
     : 'int'
     | 'long'
     | 'str'
