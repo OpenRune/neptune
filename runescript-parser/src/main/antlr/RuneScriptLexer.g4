@@ -89,9 +89,9 @@ STRING_EXPR_END     : '>' ;
 STRING_PARAMETER_TAG_START
     : '<' ('switch,' | 'cond,' ~[,"\r\n]* ',' | 'text_pronoun(') {parameterizedStrings}? -> pushMode(ParameterTag) ;
 
-// parameter reads exclude parentheses so <str_name()> is an expression and <str_name> is a parameter read
+// parameter references exclude '(' so <str_name()> is an expression and <str_name> is a parameter reference
 STRING_PARAMETER_REFERENCE
-    : '<' ParameterTypePrefix ~[<>()=,"\r\n]* '>' {parameterizedStrings}? ;
+    : '<' ParameterTypePrefix ~[<>(=,"\r\n]* '>' {parameterizedStrings}? ;
 
 // assignment heads stop at '=' so the value can contain parentheses and interpolated expressions
 STRING_PARAMETER_ASSIGN_START

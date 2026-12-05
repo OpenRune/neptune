@@ -148,7 +148,16 @@ class TestRuneScriptParser {
 
     @ParameterizedTest
     @ValueSource(
-        strings = ["heads", "switch", "switch_escapes", "assign", "assign_tag", "assign_value", "variable_names"],
+        strings = [
+            "heads",
+            "switch",
+            "switch_escapes",
+            "assign",
+            "assign_tag",
+            "assign_value",
+            "variable_names",
+            "reference_paren",
+        ],
     )
     @Order(EXPRESSION)
     fun testParameterizedString(test: String) {
