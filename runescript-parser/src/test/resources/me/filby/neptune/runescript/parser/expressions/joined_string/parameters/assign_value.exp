@@ -1,0 +1,24 @@
+JoinedStringExpression() 1:1
+ ParameterTagStringPart(value="<str_c=") 1:2
+ ParameterValueStringPart(type=STRING) 1:9
+  CommandCallExpression() 1:9
+   Identifier(text="tostring") 1:9
+   IntegerLiteral(value=FFFFFF) 1:18
+   IntegerLiteral(value=16) 1:28
+ ParameterTagStringPart(value=">") 1:31
+ ParameterTagStringPart(value="<int_n=") 1:32
+ ParameterValueStringPart(type=INT) 1:39
+  CalcExpression() 1:39
+   ArithmeticExpression() 1:44
+    IntegerLiteral(value=1) 1:44
+    Token(text=+) 1:46
+    IntegerLiteral(value=2) 1:48
+ ParameterTagStringPart(value=">") 1:50
+ ParameterTagStringPart(value="<str_t=") 1:51
+ ParameterValueStringPart(type=STRING) 1:58
+  JoinedStringExpression() 1:58
+   BasicStringPart(value="plain ") 1:59
+   ExpressionStringPart() 1:65
+    StringLiteral(value="lit") 1:66
+   BasicStringPart(value=" text") 1:72
+ ParameterTagStringPart(value=">") 1:78

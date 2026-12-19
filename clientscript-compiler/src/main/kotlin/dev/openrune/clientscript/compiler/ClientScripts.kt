@@ -135,6 +135,9 @@ private fun loadConfig(configPath: Path,clientVersion : Int): ClientScriptCompil
             "arrays_v2" to "arraysV2",
             "simplified_type_codes" to "simplifiedTypeCodes",
             "long_support" to "longSupport",
+            "fold_joined_string_constants" to "foldJoinedStringConstants",
+            "parameterized_strings" to "parameterizedStrings",
+            "longarray_support" to "longArraySupport",
         )
         mapping<BinaryFileWriterConfig>("output" to "outputPath")
     }
@@ -152,7 +155,8 @@ private fun getDefaultFeaturesForVersion(clientVersion: Int): ClientScriptCompil
         simplifiedTypeCodes = clientVersion >= 231,
         longSupport = clientVersion >= 237,
         foldJoinedStringConstants = clientVersion >= 240,
-        stringTemplates = clientVersion >= 240,
+        parameterizedStrings = clientVersion >= 240,
+        longArraySupport = clientVersion >= 242,
     )
 }
 

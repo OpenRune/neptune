@@ -1,0 +1,72 @@
+/// parameterized_strings = true
+/// fold_joined_string_constants = true
+
+// Tests parameterized strings and parameter assignment values. The test runtime
+// does not render parameter tags, so assertions compare the assembled strings.
+[test,parameterized_strings]
+def_string $a = "Hello";
+def_string $he = "he";
+
+// a parameter tag on its own is the whole string
+assert_equals_obj("\<text_pronoun(he,she,they)>", "<text_pronoun(he,she,they)>");
+
+// the parameter tag body may contain quotes without ending the string
+assert_equals_obj("\<text_pronoun(sir,madam,\"\")>", "<text_pronoun(sir,madam,"")>");
+
+// surrounded by literal text
+assert_equals_obj("Good day, \<text_pronoun(sir,madam,friend)>!", "Good day, <text_pronoun(sir,madam,friend)>!");
+
+// adjacent to tags
+assert_equals_obj("\<col=ff0000>\<text_pronoun(he,she,they)>\</col>", "<col=ff0000><text_pronoun(he,she,they)></col>");
+
+// adjacent to an expression part
+assert_equals_obj("Hello \<text_pronoun(he,she,they)>", "<$a> <text_pronoun(he,she,they)>");
+
+// multiple parameter tags within a single string
+assert_equals_obj("\<text_pronoun(he,she,they)> and \<text_pronoun(him,her,them)>", "<text_pronoun(he,she,they)> and <text_pronoun(him,her,them)>");
+
+// a switch with quoted branches, the quotes belong to the parameter tag and do not end the string
+assert_equals_obj("\<switch,pronoun,\"\<str_he>\",\"\<str_she>\",\"\">", "<switch,pronoun,"<str_he>","<str_she>","">");
+
+// branches may contain tags, the parameter tag ends at the matching '>'
+assert_equals_obj("\<switch,int5,\<col=00ff00>green\</col>,\<col=ff0000>red\</col>,none>", "<switch,int5,<col=00ff00>green</col>,<col=ff0000>red</col>,none>");
+
+// escaped commas and brackets are passed through untouched, they are meaningful to the client
+assert_equals_obj("\<switch,int5,a\\,b,c\\>d,e>", "<switch,int5,a\,b,c\>d,e>");
+
+// surrounded by text and an expression part
+assert_equals_obj("Hello \<switch,pronoun,sir,madam,\"\">!", "<$a> <switch,pronoun,sir,madam,"">!");
+
+// parameter names just start with the type
+assert_equals_obj("\<str0=Hello>\<str0>", "<str0=$a><str0>");
+
+// a parameter assigned from a local, then read back by a switch
+assert_equals_obj("\<str_he=he>\<switch,pronoun,\"\<str_he>\",x,\"\">", "<str_he=$he><switch,pronoun,"<str_he>",x,"">");
+
+// an assignment value is a single expression, so text and tags in it need a nested string
+assert_equals_obj("\<str_c=lit and Hello>", "<str_c="lit and <$a>">");
+assert_equals_obj("\<str_tag=\<col=ffffff>Bob\</col>>", "<str_tag="<col=ffffff>Bob</col>">");
+
+// int, boolean and long values are converted to a string, constants included
+def_int $n = 5;
+def_long $l = 5;
+assert_equals_obj("\<int_n=5>", "<int_n=$n>");
+assert_equals_obj("\<int_n=3>", "<int_n=calc(1 + 2)>");
+assert_equals_obj("\<int_max=2147483647>", "<int_max=^max_32bit_int>");
+assert_equals_obj("\<bool_b=1>", "<bool_b=true>");
+assert_equals_obj("\<bool_b=1>", "<bool_b=^true>");
+assert_equals_obj("\<long_l=5>", "<long_l=$l>");
+assert_equals_obj("\<long_l=7>", "<long_l=7>");
+
+// cond keeps the '>' of its condition, and its branches may contain tags
+assert_equals_obj("\<cond,int_5>5,\<col=00ff00>high\</col>,low>", "<cond,int_5>5,<col=00ff00>high</col>,low>");
+
+// parameter reads with a format and a text_pronoun with a nested tag
+assert_equals_obj("\<int_x:spacer> \<text_pronoun(\<col=1>sir\</col>,madam,\"\")>", "<int_x:spacer> <text_pronoun(<col=1>sir</col>,madam,"")>");
+
+// explicit command calls with parameter type prefixes, including inside assignment values
+assert_equals_obj("Hello, World!", "<str_test_return_string()>");
+assert_equals_obj("\<str_value=Hello, World!>", "<str_value=str_test_return_string()>");
+
+// commands outside the parameter type prefixes can still omit parentheses
+assert_equals_obj(test_return_string(), "<test_return_string>");

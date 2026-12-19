@@ -241,7 +241,11 @@ public open class ScriptCompiler(
 
                 val time = measureTimeMillis {
                     val errorListener = ParserErrorListener(file.absolutePath, diagnostics)
-                    val node = ScriptParser.createScriptFile(file.toPath(), errorListener, features.stringTemplates)
+                    val node = ScriptParser.createScriptFile(
+                        file.toPath(),
+                        errorListener,
+                        features.parameterizedStrings,
+                    )
                     if (node != null) {
                         fileNodes += node
                     }

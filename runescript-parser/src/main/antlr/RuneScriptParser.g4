@@ -191,7 +191,7 @@ stringLiteralContent
     ;
 
 joinedString
-    : QUOTE_OPEN (stringLiteralContent | stringTag | stringPTag | stringTemplate | stringTemplateAssignment | stringExpression)* QUOTE_CLOSE
+    : QUOTE_OPEN (stringLiteralContent | stringTag | stringPTag | stringParameterTag | stringParameterAssignment | stringExpression)* QUOTE_CLOSE
     ;
 
 stringTag
@@ -204,18 +204,18 @@ stringPTag
     : STRING_P_TAG
     ;
 
-stringTemplate
-    : STRING_TEMPLATE_VARIABLE
-    | STRING_TEMPLATE_START templatePart* TEMPLATE_CLOSE
+stringParameterTag
+    : STRING_PARAMETER_REFERENCE
+    | STRING_PARAMETER_TAG_START parameterTagPart* PARAMETER_CLOSE
     ;
 
-templatePart
-    : TEMPLATE_TEXT
-    | TEMPLATE_OPEN templatePart* TEMPLATE_CLOSE
+parameterTagPart
+    : PARAMETER_TEXT
+    | PARAMETER_OPEN parameterTagPart* PARAMETER_CLOSE
     ;
 
-stringTemplateAssignment
-    : STRING_TEMPLATE_ASSIGN_START (TEMPLATE_TEXT | stringExpression)* TEMPLATE_CLOSE
+stringParameterAssignment
+    : STRING_PARAMETER_ASSIGN_START expression STRING_EXPR_END
     ;
 
 stringExpression

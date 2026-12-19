@@ -1,0 +1,23 @@
+/// parameterized_strings = true
+
+[proc,parameterized_string_types](int $int, long $long, string $string, boolean $boolean)
+// the value must match the type the parameter name starts with
+// Expect: Type mismatch: 'int' was given but 'long' was expected.
+def_string $a = "<long_0=$int>";
+
+// strings are never converted automatically
+// Expect: Type mismatch: 'int' was given but 'string' was expected.
+def_string $b = "<str_0=$int>";
+
+// Expect: Type mismatch: 'string' was given but 'int' was expected.
+def_string $c = "<int_0=$string>";
+
+// Expect: Type mismatch: 'long' was given but 'boolean' was expected.
+def_string $d = "<bool_0=$long>";
+
+// Expect: Type mismatch: 'boolean' was given but 'int' was expected.
+def_string $e = "<int_0=$boolean>";
+
+// pronoun is not supported as a value until a script that uses it shows how it compiles
+// Expect: 'pronoun' could not be resolved to a symbol.
+def_string $f = "<int_0=pronoun>";

@@ -8,6 +8,7 @@ import me.filby.neptune.runescript.ast.expr.ConstantVariableExpression
 import me.filby.neptune.runescript.ast.expr.Expression
 import me.filby.neptune.runescript.ast.expr.Identifier
 import me.filby.neptune.runescript.ast.expr.Literal
+import me.filby.neptune.runescript.ast.expr.ParameterValueStringPart
 import me.filby.neptune.runescript.ast.expr.StringLiteral
 import me.filby.neptune.runescript.ast.expr.VariableExpression
 import me.filby.neptune.runescript.ast.statement.ArrayDeclarationStatement
@@ -101,6 +102,11 @@ public var Literal<*>.reference: Symbol? by Node.attributeOrNull("symbol")
  * An optional expression that was parsed from within the string literal.
  */
 public var StringLiteral.subExpression: Expression? by Node.attributeOrNull("subExpression")
+
+/**
+ * The command that converts the assigned value to a string or `null` if the value is already a string.
+ */
+internal var ParameterValueStringPart.conversion by Node.attributeOrNull<ScriptSymbol>("conversion")
 
 /**
  * The symbol the identifier references.

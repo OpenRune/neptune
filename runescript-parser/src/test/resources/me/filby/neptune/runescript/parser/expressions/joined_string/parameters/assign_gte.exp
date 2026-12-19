@@ -1,0 +1,7 @@
+JoinedStringExpression() 1:1
+ ParameterTagStringPart(value="<int_x=") 1:2
+ ParameterValueStringPart(type=INT) 1:9
+  LocalVariableExpression() 1:9
+   Identifier(text="v") 1:10
+ ParameterTagStringPart(value=">") 1:11
+ BasicStringPart(value="= text") 1:12

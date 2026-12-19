@@ -8,6 +8,7 @@ import me.filby.neptune.runescript.ast.Script
 import me.filby.neptune.runescript.ast.ScriptFile
 import me.filby.neptune.runescript.ast.Token
 import me.filby.neptune.runescript.ast.expr.ArithmeticExpression
+import me.filby.neptune.runescript.ast.expr.BasicStringPart
 import me.filby.neptune.runescript.ast.expr.BinaryExpression
 import me.filby.neptune.runescript.ast.expr.BooleanLiteral
 import me.filby.neptune.runescript.ast.expr.CalcExpression
@@ -29,11 +30,13 @@ import me.filby.neptune.runescript.ast.expr.JumpCallExpression
 import me.filby.neptune.runescript.ast.expr.Literal
 import me.filby.neptune.runescript.ast.expr.LocalVariableExpression
 import me.filby.neptune.runescript.ast.expr.NullLiteral
+import me.filby.neptune.runescript.ast.expr.ParameterValueStringPart
 import me.filby.neptune.runescript.ast.expr.ParenthesizedExpression
 import me.filby.neptune.runescript.ast.expr.PostfixExpression
 import me.filby.neptune.runescript.ast.expr.PrefixExpression
 import me.filby.neptune.runescript.ast.expr.ProcCallExpression
 import me.filby.neptune.runescript.ast.expr.StringLiteral
+import me.filby.neptune.runescript.ast.expr.StringParameterType
 import me.filby.neptune.runescript.ast.expr.StringPart
 import me.filby.neptune.runescript.ast.statement.ArrayDeclarationStatement
 import me.filby.neptune.runescript.ast.statement.AssignmentStatement
@@ -51,6 +54,7 @@ import me.filby.neptune.runescript.compiler.CompilerFeatureSet
 import me.filby.neptune.runescript.compiler.ParserErrorListener
 import me.filby.neptune.runescript.compiler.configuration.command.DynamicCommandHandler
 import me.filby.neptune.runescript.compiler.configuration.command.TypeCheckingContext
+import me.filby.neptune.runescript.compiler.conversion
 import me.filby.neptune.runescript.compiler.defaultCase
 import me.filby.neptune.runescript.compiler.diagnostics.Diagnostic
 import me.filby.neptune.runescript.compiler.diagnostics.DiagnosticMessage
@@ -1133,12 +1137,46 @@ public class TypeChecking(
     }
 
     override fun visitJoinedStringPart(stringPart: StringPart) {
-        if (stringPart is ExpressionStringPart) {
-            // typehint, visit, check the inner expression
-            val expression = stringPart.expression
-            expression.typeHint = builtins.string
-            expression.visit()
-            checkTypeMatch(expression, builtins.string, expression.type)
+        when (stringPart) {
+            is BasicStringPart -> {
+                // no-op
+            }
+            is ExpressionStringPart -> {
+                val expression = stringPart.expression
+                expression.typeHint = builtins.string
+                expression.visit()
+                checkTypeMatch(expression, builtins.string, expression.type)
+            }
+            is ParameterValueStringPart -> {
+                checkParameterValueStringPart(stringPart)
+            }
+        }
+    }
+
+    private fun checkParameterValueStringPart(part: ParameterValueStringPart) {
+        val expected = when (part.type) {
+            StringParameterType.INT -> builtins.int
+            StringParameterType.LONG -> builtins.long
+            StringParameterType.STRING -> builtins.string
+            StringParameterType.BOOLEAN -> builtins.boolean
+        }
+
+        val value = part.value
+        value.typeHint = expected
+        value.visit()
+        checkTypeMatch(value, expected, value.type)
+
+        val conversionName = when (part.type) {
+            StringParameterType.INT, StringParameterType.BOOLEAN -> "tostring"
+            StringParameterType.LONG -> "tostring_long"
+            StringParameterType.STRING -> null
+        }
+        if (conversionName != null) {
+            val conversion = rootTable.find(SymbolType.ClientScript(CommandTrigger), conversionName)
+            if (conversion == null) {
+                part.reportError(DiagnosticMessage.COMMAND_REFERENCE_UNRESOLVED, conversionName)
+            }
+            part.conversion = conversion
         }
     }
 

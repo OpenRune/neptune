@@ -1,0 +1,5 @@
+JoinedStringExpression() 1:1
+ ExpressionStringPart() 1:2
+  LocalVariableExpression() 1:3
+   Identifier(text="x") 1:4
+ BasicStringPart(value="= text") 1:6

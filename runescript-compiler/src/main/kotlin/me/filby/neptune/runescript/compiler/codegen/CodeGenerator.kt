@@ -26,6 +26,7 @@ import me.filby.neptune.runescript.ast.expr.JumpCallExpression
 import me.filby.neptune.runescript.ast.expr.Literal
 import me.filby.neptune.runescript.ast.expr.LocalVariableExpression
 import me.filby.neptune.runescript.ast.expr.NullLiteral
+import me.filby.neptune.runescript.ast.expr.ParameterValueStringPart
 import me.filby.neptune.runescript.ast.expr.ParenthesizedExpression
 import me.filby.neptune.runescript.ast.expr.PostfixExpression
 import me.filby.neptune.runescript.ast.expr.PrefixExpression
@@ -52,6 +53,7 @@ import me.filby.neptune.runescript.compiler.codegen.script.RuneScript
 import me.filby.neptune.runescript.compiler.codegen.script.SwitchTable
 import me.filby.neptune.runescript.compiler.configuration.command.CodeGeneratorContext
 import me.filby.neptune.runescript.compiler.configuration.command.DynamicCommandHandler
+import me.filby.neptune.runescript.compiler.conversion
 import me.filby.neptune.runescript.compiler.defaultCase
 import me.filby.neptune.runescript.compiler.diagnostics.Diagnostic
 import me.filby.neptune.runescript.compiler.diagnostics.DiagnosticMessage
@@ -702,7 +704,7 @@ public class CodeGenerator(
         // convert the parameter type to a list and generate a string with all the type char codes combined
         val argumentTypes = TupleType.toList(symbol.parameters)
         var argumentTypesShort = argumentTypes
-            .map(::typeToCharCode)
+            .map(::hookTypeToCharCode)
             .joinToString("")
 
         // write the clientscript reference and arguments
@@ -724,7 +726,15 @@ public class CodeGenerator(
         instruction(Opcode.PushConstantString, argumentTypesShort)
     }
 
-    private fun typeToCharCode(type: Type): Char {
+    private fun hookTypeToCharCode(type: Type): Char {
+        if (features.arraysV2 && type is ArrayType && type.inner.baseType == BaseVarType.LONG) {
+            // long arrays have no dedicated type code. hooks pop an existing object
+            // for W, X, or s, so W can carry a long array. this only works for hooks
+            // because runclientscript uses W to build an int array from packet data.
+            // whether the real runescript compiler allows this is unknown.
+            return 'W'
+        }
+
         val code = if (features.simplifiedTypeCodes) {
             when (type.baseType) {
                 BaseVarType.INTEGER -> 'i'
@@ -834,7 +844,7 @@ public class CodeGenerator(
                 part.lineInstruction()
                 when (part) {
                     is BasicStringPart -> {
-                        // StringTemplateStringPart extends BasicStringPart, so templates are included in the folded
+                        // ParameterTagStringPart extends BasicStringPart, so parameter tags are included in the folded
                         // constant.
                         constant.append(part.value)
                         if (index == parts.lastIndex || parts[index + 1] !is BasicStringPart) {
@@ -848,6 +858,10 @@ public class CodeGenerator(
                         // should not be included in the folded constant. OSRS-240 does not fold strings that come from
                         // ^constants. RS3 folds strings, but it is unverified whether it makes the same exception.
                         part.expression.visit()
+                        segments++
+                    }
+                    is ParameterValueStringPart -> {
+                        emitParameterValue(part)
                         segments++
                     }
                 }
@@ -872,6 +886,18 @@ public class CodeGenerator(
         when (stringPart) {
             is BasicStringPart -> instruction(Opcode.PushConstantString, stringPart.value)
             is ExpressionStringPart -> stringPart.expression.visit()
+            is ParameterValueStringPart -> emitParameterValue(stringPart)
+        }
+    }
+
+    /**
+     * Emits the value of a parameter assignment followed by the command that converts it to a string.
+     */
+    private fun emitParameterValue(part: ParameterValueStringPart) {
+        part.value.visit()
+        val conversion = part.conversion
+        if (conversion != null) {
+            instruction(Opcode.Command, conversion)
         }
     }
 

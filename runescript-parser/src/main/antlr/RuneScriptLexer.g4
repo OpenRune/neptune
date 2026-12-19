@@ -2,7 +2,7 @@ lexer grammar RuneScriptLexer;
 
 @members {
 private int depth = 0;
-public boolean stringTemplates = false;
+public boolean parameterizedStrings = false;
 }
 
 // symbols
@@ -29,7 +29,7 @@ CARET       : '^' ;
 TILDE       : '~' ;
 AT          : '@' ;
 GT          : '>' {if (depth > 0) {setType(STRING_EXPR_END); popMode();}} ;
-GTE         : '>=' ;
+GTE         : '>=' {depth == 0}? ;
 LT          : '<' ;
 LTE         : '<=' ;
 INCREMENT   : '++' ;
@@ -85,38 +85,29 @@ STRING_P_TAG        : '<p,' ~('<' | '>')+ '>'  ;
 STRING_EXPR_START   : '<' -> pushMode(DEFAULT_MODE) ;
 STRING_EXPR_END     : '>' ;
 
-// template heads include cond's condition so comparison operators are not treated as delimiters
-STRING_TEMPLATE_START
-    : {stringTemplates}? '<' ('switch,' | 'cond,' ~[,"\r\n]* ',' | 'text_pronoun(') -> pushMode(StringTemplate) ;
+// parameter tag heads include cond's condition so comparison operators are not treated as delimiters
+STRING_PARAMETER_TAG_START
+    : '<' ('switch,' | 'cond,' ~[,"\r\n]* ',' | 'text_pronoun(') {parameterizedStrings}? -> pushMode(ParameterTag) ;
 
-// template variable reads exclude parentheses so <str_name()> is an expression and <str_name> is a template
-STRING_TEMPLATE_VARIABLE
-    : {stringTemplates}? '<' TemplateVariableHead ~[<>()=,"\r\n]* '>' ;
+// parameter references exclude '(' so <str_name()> is an expression and <str_name> is a parameter reference
+STRING_PARAMETER_REFERENCE
+    : '<' ParameterTypePrefix ~[<>(=,"\r\n]* '>' {parameterizedStrings}? ;
 
-// assignment heads stop at '=' so the value can contain parentheses and interpolated expressions
-STRING_TEMPLATE_ASSIGN_START
-    : {stringTemplates}? '<' TemplateVariableHead ~[<>()=,"\r\n]* '=' -> pushMode(StringTemplateValue) ;
+// the value is an expression, ended by '>' similar to string interpolation
+STRING_PARAMETER_ASSIGN_START
+    : '<' ParameterTypePrefix ~[<>()=,"\r\n]* '=' {parameterizedStrings}? -> pushMode(DEFAULT_MODE) ;
 
-mode StringTemplate ;
+mode ParameterTag ;
 
-TEMPLATE_TEXT       : ('\\' [<>] | ~[<>\r\n])+ ;
-TEMPLATE_OPEN       : '<' -> pushMode(StringTemplate) ;
-TEMPLATE_CLOSE      : '>' -> popMode ;
+PARAMETER_TEXT       : ('\\' [<>] | ~[<>\r\n])+ ;
+PARAMETER_OPEN       : '<' -> pushMode(ParameterTag) ;
+PARAMETER_CLOSE      : '>' -> popMode ;
 
-// assignment values allow interpolated expressions, while complete display tags remain text
-mode StringTemplateValue ;
-
-VALUE_TAG           : ('<' Tag ('=' ~('<' | '>')+)? '>' | '</' Tag '>') -> type(TEMPLATE_TEXT) ;
-VALUE_TEXT          : ('\\' [<>] | ~[<>\r\n])+ -> type(TEMPLATE_TEXT) ;
-VALUE_EXPR_START    : '<' -> type(STRING_EXPR_START), pushMode(DEFAULT_MODE) ;
-VALUE_CLOSE         : '>' -> type(TEMPLATE_CLOSE), popMode ;
-
-// requires the underscore used by game templates to avoid matching commands such as struct_param
-fragment TemplateVariableHead
-    : 'int_'
-    | 'long_'
-    | 'str_'
-    | 'bool_'
+fragment ParameterTypePrefix
+    : 'int'
+    | 'long'
+    | 'str'
+    | 'bool'
     ;
 
 // allows escaping specific characters in a string

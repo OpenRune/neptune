@@ -1,0 +1,18 @@
+JoinedStringExpression() 1:1
+ ParameterTagStringPart(value="<str0=") 1:2
+ ParameterValueStringPart(type=STRING) 1:8
+  LocalVariableExpression() 1:8
+   Identifier(text="value") 1:9
+ ParameterTagStringPart(value=">") 1:14
+ ParameterTagStringPart(value="<str0>") 1:15
+ ParameterTagStringPart(value="<int0>") 1:21
+ ParameterTagStringPart(value="<long0>") 1:27
+ ParameterTagStringPart(value="<bool0>") 1:34
+ ExpressionStringPart() 1:41
+  CommandCallExpression() 1:42
+   Identifier(text="struct_param") 1:42
+   IntegerLiteral(value=1) 1:55
+   IntegerLiteral(value=2) 1:58
+ ExpressionStringPart() 1:61
+  CommandCallExpression() 1:62
+   Identifier(text="str_something") 1:62

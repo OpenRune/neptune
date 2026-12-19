@@ -6,6 +6,7 @@ import me.filby.neptune.runescript.ast.Token
 import me.filby.neptune.runescript.ast.expr.BasicStringPart
 import me.filby.neptune.runescript.ast.expr.Identifier
 import me.filby.neptune.runescript.ast.expr.Literal
+import me.filby.neptune.runescript.ast.expr.ParameterValueStringPart
 import me.filby.neptune.runescript.ast.expr.StringLiteral
 import me.filby.neptune.runescript.ast.statement.SwitchCase
 import me.filby.neptune.runescript.parser.ScriptParser.invokeParser
@@ -140,17 +141,33 @@ class TestRuneScriptParser {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = ["basic_interop", "escape", "tags", "ptag"])
+    @ValueSource(strings = ["basic_interop", "escape", "tags", "ptag", "expression_gte"])
     @Order(EXPRESSION)
     fun testJoinedString(test: String) {
         runFileTest("expressions/joined_string/$test", RuneScriptParser::joinedString)
     }
 
     @ParameterizedTest
-    @ValueSource(strings = ["heads", "switch", "switch_escapes", "assign", "assign_tag", "assign_value"])
+    @ValueSource(
+        strings = [
+            "heads",
+            "switch",
+            "switch_escapes",
+            "assign",
+            "assign_tag",
+            "assign_value",
+            "assign_gte",
+            "variable_names",
+            "reference_paren",
+        ],
+    )
     @Order(EXPRESSION)
-    fun testStringTemplate(test: String) {
-        runFileTest("expressions/templates/$test", RuneScriptParser::joinedString, stringTemplates = true)
+    fun testParameterizedString(test: String) {
+        runFileTest(
+            "expressions/joined_string/parameters/$test",
+            RuneScriptParser::joinedString,
+            parameterizedStrings = true,
+        )
     }
 
     @ParameterizedTest
@@ -193,12 +210,12 @@ class TestRuneScriptParser {
         private fun runFileTest(
             name: String,
             entry: (RuneScriptParser) -> ParserRuleContext,
-            stringTemplates: Boolean = false,
+            parameterizedStrings: Boolean = false,
         ) = doubleUse(
             this::class.java.getResourceAsStream("$name.src") ?: error("$name.src does not exist"),
             this::class.java.getResourceAsStream("$name.exp") ?: error("$name.exp does not exist"),
         ) { input, output ->
-            val ast = invokeParser(CharStreams.fromStream(input), entry, stringTemplates = stringTemplates)
+            val ast = invokeParser(CharStreams.fromStream(input), entry, parameterizedStrings = parameterizedStrings)
                 ?: error("parse error")
             val tree = ast.toStringTree().trim()
             val expectedTree = output.bufferedReader().use { it.readText() }.replace("\r", "").trim()
@@ -220,6 +237,7 @@ class TestRuneScriptParser {
                         is Identifier -> "Identifier(text=\"$text\")"
                         is StringLiteral -> "StringLiteral(value=\"$value\")"
                         is BasicStringPart -> "${this::class.simpleName}(value=\"$value\")"
+                        is ParameterValueStringPart -> "ParameterValueStringPart(type=$type)"
                         is Literal<*> -> "${this::class.simpleName}(value=$value)"
                         is Token -> "Token(text=$text)"
                         else -> "${this::class.simpleName}()"
